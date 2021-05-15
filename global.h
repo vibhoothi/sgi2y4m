@@ -95,7 +95,6 @@ void no_mem_exit(char *where);
 void free_mem2D(int **array2D);
 void free_mem2D_double(double **array2D);
 void error(char *text, int code);
-unsigned short getshort(inf);
 
 void subsampling();
 void Hsubsampling(double **full, double **sub, int Hfactor, int filterh);

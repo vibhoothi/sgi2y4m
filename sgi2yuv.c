@@ -53,7 +53,7 @@ int main(int argc,char **argv)
   int i,j;
   int file_no;
   int len;
-  char number[5];
+  char number[6];
   int rgb_scale = 65535; //we have 16 bit inputs
   int ymax, ymin, yrange, yzero;
   int umax, umin, urange, uzero;
@@ -155,23 +155,23 @@ int main(int argc,char **argv)
       for (i=0; i < img->width; i++) //al colums
       {
         //scale input values to a range from 0 to 1
-		imgR_rgb[i][j]=(imgR_rgb[i][j])/rgb_scale;
-        imgG_rgb[i][j]=(imgG_rgb[i][j])/rgb_scale;
-        imgB_rgb[i][j]=(imgB_rgb[i][j])/rgb_scale;
+		imgR_rgb[j][i]=(imgR_rgb[j][i])/rgb_scale;
+        imgG_rgb[j][i]=(imgG_rgb[j][i])/rgb_scale;
+        imgB_rgb[j][i]=(imgB_rgb[j][i])/rgb_scale;
 
 		if(img->width <= 720)
 		{
 		// convert according to Rec 601 conversion between R'G'B' and YPbPr
-		imgY[i][j]= 0.299*imgR_rgb[i][j]+0.587*imgG_rgb[i][j]+0.114*imgB_rgb[i][j];
-		imgPb[i+FILTER_LENGTH][j]= (0.5/0.886)*(imgB_rgb[i][j]-imgY[i][j]);
-		imgPr[i+FILTER_LENGTH][j]= (0.5/0.701)*(imgR_rgb[i][j]-imgY[i][j]);
+		imgY[j][i]= 0.299*imgR_rgb[j][i]+0.587*imgG_rgb[j][i]+0.114*imgB_rgb[j][i];
+		imgPb[j][i+FILTER_LENGTH]= (0.5/0.886)*(imgB_rgb[j][i]-imgY[j][i]);
+		imgPr[j][i+FILTER_LENGTH]= (0.5/0.701)*(imgR_rgb[j][i]-imgY[j][i]);
 		}
 		else
 		{
 		// convert according to Rec 709 conversion between R'G'B' and YPbPr
-		imgY[i][j]= 0.2126*imgR_rgb[i][j]+0.7152*imgG_rgb[i][j]+0.0722*imgB_rgb[i][j];
-		imgPb[i+FILTER_LENGTH][j]= (1/1.8556)*(imgB_rgb[i][j]-imgY[i][j]);
-		imgPr[i+FILTER_LENGTH][j]= (1/1.5748)*(imgR_rgb[i][j]-imgY[i][j]);
+		imgY[j][i]= 0.2126*imgR_rgb[j][i]+0.7152*imgG_rgb[j][i]+0.0722*imgB_rgb[j][i];
+		imgPb[j][i+FILTER_LENGTH]= (1/1.8556)*(imgB_rgb[j][i]-imgY[j][i]);
+		imgPr[j][i+FILTER_LENGTH]= (1/1.5748)*(imgR_rgb[j][i]-imgY[j][i]);
 		}
 		//Now we hav Y in a range from 0 to 1
 		//Pb Pr range from -0.5 to 0.5
@@ -209,31 +209,31 @@ int main(int argc,char **argv)
 		  for (j=0; j < img->height; j++) //al rows
 			for (i=0; i < img->width; i++) //al colums
 			{
-				imgY_out[i][j] = Value2Code(imgY[i][j], ymax, ymin, yrange, yzero);
-				imgU_out[i][j] = Value2Code(imgPb[i+FILTER_LENGTH][j], umax, umin, urange,uzero);
-				imgV_out[i][j] = Value2Code(imgPr[i+FILTER_LENGTH][j], umax, umin, urange,uzero);
+				imgY_out[j][i] = Value2Code(imgY[j][i], ymax, ymin, yrange, yzero);
+				imgU_out[j][i] = Value2Code(imgPb[j][i+FILTER_LENGTH], umax, umin, urange,uzero);
+				imgV_out[j][i] = Value2Code(imgPr[j][i+FILTER_LENGTH], umax, umin, urange,uzero);
 			}
 		  break;
 	  case 1: // 422
 		  for (j=0; j < img->height; j++) //al rows
 			for (i=0; i < img->width; i++) //al colums
-				imgY_out[i][j] = Value2Code(imgY[i][j], ymax, ymin, yrange, yzero);
+				imgY_out[j][i] = Value2Code(imgY[j][i], ymax, ymin, yrange, yzero);
 		  for (j=0; j < img->height; j++) //al rows
 			for (i=0; i < img->width/2; i++) //al colums
 			{
-				imgU_out[i][j] = Value2Code(imgPbSh[i][j+FILTER_LENGTH], umax, umin, urange, uzero);
-				imgV_out[i][j] = Value2Code(imgPrSh[i][j+FILTER_LENGTH], umax, umin, urange, uzero);
+				imgU_out[j][i] = Value2Code(imgPbSh[j+FILTER_LENGTH][i], umax, umin, urange, uzero);
+				imgV_out[j][i] = Value2Code(imgPrSh[j+FILTER_LENGTH][i], umax, umin, urange, uzero);
 			}		
 		  break;
 	  case 2: // 420
 		  for (j=0; j < img->height; j++) //al rows
 			for (i=0; i < img->width; i++) //al colums
-				imgY_out[i][j] = Value2Code(imgY[i][j], ymax, ymin, yrange, yzero);
+				imgY_out[j][i] = Value2Code(imgY[j][i], ymax, ymin, yrange, yzero);
 		  for (j=0; j < img->height/2; j++) //al rows
 			for (i=0; i < img->width/2; i++) //al colums
 			{
-				imgU_out[i][j] = Value2Code(imgPbSv[i][j], umax, umin, urange, uzero);
-				imgV_out[i][j] = Value2Code(imgPrSv[i][j], umax, umin, urange, uzero);
+				imgU_out[j][i] = Value2Code(imgPbSv[j][i], umax, umin, urange, uzero);
+				imgV_out[j][i] = Value2Code(imgPrSv[j][i], umax, umin, urange, uzero);
 			}
 		  break;
 	  }
@@ -308,7 +308,7 @@ void Hsubsampling(double **full, double **sub, int Hfactor, int filterh)
     //left border
 	for (j=0; j < img->height; j++)
 	  for (i=0; i < FILTER_LENGTH; i++)
-	   full[i][j] = full[(FILTER_LENGTH*2-1)-i+1][j];
+	   full[j][i] = full[j][(FILTER_LENGTH*2-1)-i+1];
 
 	//right border
 	for (j=0; j < img->height; j++)
@@ -316,7 +316,7 @@ void Hsubsampling(double **full, double **sub, int Hfactor, int filterh)
 	  k = 0;
 	  for (i=img->width+FILTER_LENGTH; i < img->width+FILTER_LENGTH*2; i++)
 	  { k++;
-		full[i][j] = full[img->width+FILTER_LENGTH-k-1][j];}
+		full[j][i] = full[j][img->width+FILTER_LENGTH-k-1];}
 	}
 
   k= 0;
@@ -325,15 +325,15 @@ void Hsubsampling(double **full, double **sub, int Hfactor, int filterh)
   {
     for(i = FILTER_LENGTH; i < img->width+FILTER_LENGTH; i += Hfactor)
     {
-      sub[k][l+FILTER_LENGTH] = 
-        full[i][j]*tab[0]   + 
-        full[i-1][j]*tab[1] + full[i+1][j]*tab[1] +
-        full[i-2][j]*tab[2] + full[i+2][j]*tab[2] +
-        full[i-3][j]*tab[3] + full[i+3][j]*tab[3] +
-        full[i-4][j]*tab[4] + full[i+4][j]*tab[4] +
-        full[i-5][j]*tab[5] + full[i+5][j]*tab[5] +
-        full[i-6][j]*tab[6] + full[i+6][j]*tab[6] +
-        full[i-7][j]*tab[7] + full[i+7][j]*tab[7];
+      sub[l+FILTER_LENGTH][k] = 
+        full[j][i]*tab[0]   + 
+        full[j][i-1]*tab[1] + full[j][i+1]*tab[1] +
+        full[j][i-2]*tab[2] + full[j][i+2]*tab[2] +
+        full[j][i-3]*tab[3] + full[j][i+3]*tab[3] +
+        full[j][i-4]*tab[4] + full[j][i+4]*tab[4] +
+        full[j][i-5]*tab[5] + full[j][i+5]*tab[5] +
+        full[j][i-6]*tab[6] + full[j][i+6]*tab[6] +
+        full[j][i-7]*tab[7] + full[j][i+7]*tab[7];
       k++;
     }
     k = 0;
@@ -380,7 +380,7 @@ void Vsubsampling(double **full, double **sub, int Vfactor, int filterv)
   //top border
    for (j=0; j < FILTER_LENGTH; j++)
     for (i=0; i < img->width/2; i++)
-     full[i][j] = full[i][(FILTER_LENGTH*2-1)-j+1];
+     full[j][i] = full[(FILTER_LENGTH*2-1)-j+1][i];
   
    //botton border 
    k = 0;
@@ -388,8 +388,8 @@ void Vsubsampling(double **full, double **sub, int Vfactor, int filterv)
    {   
      k++;
      for (i=0; i < img->width/2; i++)
-     { full[i][j] = full[i][img->height+FILTER_LENGTH-k-1];
-       full[i][j] = full[i][img->height+FILTER_LENGTH-k-1];}
+     { full[j][i] = full[img->height+FILTER_LENGTH-k-1][i];
+       full[j][i] = full[img->height+FILTER_LENGTH-k-1][i];}
    }
     
   k=0;
@@ -398,15 +398,15 @@ void Vsubsampling(double **full, double **sub, int Vfactor, int filterv)
   {
     for(i = 0; i < img->width/2; i++)
     {
-      sub[k][l] = 
-        full[i][j]*tab[0] + full[i][j+1]*tab[0] +
-        full[i][j-1]*tab[1] + full[i][j+2]*tab[1] +
-        full[i][j-2]*tab[2] + full[i][j+3]*tab[2] +
-        full[i][j-3]*tab[3] + full[i][j+4]*tab[3] +
-        full[i][j-4]*tab[4] + full[i][j+5]*tab[4] +
-        full[i][j-5]*tab[5] + full[i][j+6]*tab[5] +
-        full[i][j-6]*tab[6] + full[i][j+7]*tab[6] +
-        full[i][j-7]*tab[7] + full[i][j+8]*tab[7];
+      sub[l][k] = 
+        full[j][i]*tab[0] + full[j+1][i]*tab[0] +
+        full[j-1][i]*tab[1] + full[j+2][i]*tab[1] +
+        full[j-2][i]*tab[2] + full[j+3][i]*tab[2] +
+        full[j-3][i]*tab[3] + full[j+4][i]*tab[3] +
+        full[j-4][i]*tab[4] + full[j+5][i]*tab[4] +
+        full[j-5][i]*tab[5] + full[j+6][i]*tab[5] +
+        full[j-6][i]*tab[6] + full[j+7][i]*tab[6] +
+        full[j-7][i]*tab[7] + full[j+8][i]*tab[7];
 	k++;
     }
 	k = 0;
@@ -435,19 +435,25 @@ int Value2Code(double f, int max, int min, int range, int zero)
 void write_image_yuv8bit()
 {
   int i,j;
+  unsigned char *buf;
 
-  for(j=0;j<img->height;j++)
-    for(i=0;i<img->width;i++)
-      fputc( ((unsigned char)(imgY_out[i][j])),out);
+  buf=(unsigned char *)malloc(img->width*sizeof(*buf));
+  for(j=0;j<img->height;j++){
+    for(i=0;i<img->width;i++)buf[i]=(unsigned char)imgY_out[j][i];
+    fwrite(buf,img->width,sizeof(*buf),out);
+  }
   
-  for(j=0;j<img->height_uv;j++)
-    for(i=0;i<img->width_uv;i++)
-      fputc( ((unsigned char)(imgU_out[i][j])) ,out);
+  for(j=0;j<img->height_uv;j++){
+    for(i=0;i<img->width_uv;i++)buf[i]=(unsigned char)imgU_out[j][i];
+    fwrite(buf,img->width_uv,sizeof(*buf),out);
+  }
      
-  for(j=0;j<img->height_uv;j++)
-    for(i=0;i<img->width_uv;i++)
-      fputc( ((unsigned char)(imgV_out[i][j])),out);
+  for(j=0;j<img->height_uv;j++){
+    for(i=0;i<img->width_uv;i++)buf[i]=(unsigned char)imgV_out[j][i];
+    fwrite(buf,img->width_uv,sizeof(*buf),out);
+  }
 
+  free(buf);
   fflush(out);
 }
 
@@ -459,40 +465,45 @@ void write_image_yuv8bit()
 void write_image_yuv10bit()
 {
   int i,j;
-  unsigned char buf[5];
+  unsigned char *buf;
 
-  for(j=0;j<img->height;j++)
+  buf=(unsigned char *)malloc(5*(img->width+3>>2)*sizeof(*buf));
+  for(j=0;j<img->height;j++){
     for(i=0;i<img->width;i+=4)
 	{
-      buf[0] = imgY_out[i][j] >> 2;
-	  buf[1] = ((imgY_out[i][j] & 3) << 6)  + (imgY_out[i+1][j] >> 4);
-	  buf[2] = ((imgY_out[i+1][j] & 15) << 4)  + (imgY_out[i+2][j] >> 6);
-	  buf[3] = ((imgY_out[i+2][j] & 63) << 2)+ (imgY_out[i+3][j] >> 8);
-	  buf[4] = (imgY_out[i+3][j] & 255);
-	  fwrite(buf,5,1,out);
+	  buf[5*(i>>2)+0] = imgY_out[j][i] >> 2;
+	  buf[5*(i>>2)+1] = ((imgY_out[j][i] & 3) << 6)  + (imgY_out[j][i+1] >> 4);
+	  buf[5*(i>>2)+2] = ((imgY_out[j][i+1] & 15) << 4)  + (imgY_out[j][i+2] >> 6);
+	  buf[5*(i>>2)+3] = ((imgY_out[j][i+2] & 63) << 2)+ (imgY_out[j][i+3] >> 8);
+	  buf[5*(i>>2)+4] = (imgY_out[j][i+3] & 255);
 	}
+    fwrite(buf,5*(img->width+3>>2),sizeof(*buf),out);
+  }
   
-  for(j=0;j<img->height_uv;j++)
+  for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i+=4)
-    {
-      buf[0] = imgU_out[i][j] >> 2;
-	  buf[1] = ((imgU_out[i][j] & 3) << 6)  + (imgU_out[i+1][j] >> 4);
-	  buf[2] = ((imgU_out[i+1][j] & 15) << 4)  + (imgU_out[i+2][j] >> 6);
-	  buf[3] = ((imgU_out[i+2][j] & 63) << 2)+ (imgU_out[i+3][j] >> 8);
-	  buf[4] = (imgU_out[i+3][j] & 255);
-	  fwrite(buf,5,1,out);
+	{
+	  buf[5*(i>>2)+0] = imgU_out[j][i] >> 2;
+	  buf[5*(i>>2)+1] = ((imgU_out[j][i] & 3) << 6)  + (imgU_out[j][i+1] >> 4);
+	  buf[5*(i>>2)+2] = ((imgU_out[j][i+1] & 15) << 4)  + (imgU_out[j][i+2] >> 6);
+	  buf[5*(i>>2)+3] = ((imgU_out[j][i+2] & 63) << 2)+ (imgU_out[j][i+3] >> 8);
+	  buf[5*(i>>2)+4] = (imgU_out[j][i+3] & 255);
 	}
+    fwrite(buf,5*(img->width_uv+3>>2),sizeof(*buf),out);
+  }
      
-  for(j=0;j<img->height_uv;j++)
+  for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i+=4)
-    {
-      buf[0] = imgV_out[i][j] >> 2;
-	  buf[1] = ((imgV_out[i][j] & 3) << 6)  + (imgV_out[i+1][j] >> 4);
-	  buf[2] = ((imgV_out[i+1][j] & 15) << 4)  + (imgV_out[i+2][j] >> 6);
-	  buf[3] = ((imgV_out[i+2][j] & 63) << 2)+ (imgV_out[i+3][j] >> 8);
-	  buf[4] = (imgV_out[i+3][j] & 255);
-	  fwrite(buf,5,1,out);
+	{
+	  buf[5*(i>>2)+0] = imgV_out[j][i] >> 2;
+	  buf[5*(i>>2)+1] = ((imgV_out[j][i] & 3) << 6)  + (imgV_out[j][i+1] >> 4);
+	  buf[5*(i>>2)+2] = ((imgV_out[j][i+1] & 15) << 4)  + (imgV_out[j][i+2] >> 6);
+	  buf[5*(i>>2)+3] = ((imgV_out[j][i+2] & 63) << 2)+ (imgV_out[j][i+3] >> 8);
+	  buf[5*(i>>2)+4] = (imgV_out[j][i+3] & 255);
 	}
+    fwrite(buf,5*(img->width_uv+3>>2),sizeof(*buf),out);
+  }
+  free(buf);
 
 }
 
@@ -504,31 +515,36 @@ void write_image_yuv10bit()
 void write_image_yuv10bit_st()
 {
   int i,j;
-  unsigned char buf[2];
+  unsigned char *buf;
 
-  for(j=0;j<img->height;j++)
+  buf=(unsigned char *)malloc(2*img->width*sizeof(*buf));
+  for(j=0;j<img->height;j++){
     for(i=0;i<img->width;i++)
 	{
-      buf[0] = imgY_out[i][j] >> 2;
-	  buf[1] = ((imgY_out[i][j] & 3) << 6);
-	  fwrite(buf,2,1,out);
+	  buf[2*i+0] = imgY_out[j][i] >> 2;
+	  buf[2*i+1] = ((imgY_out[j][i] & 3) << 6);
 	}
+    fwrite(buf,2*img->width,sizeof(*buf),out);
+  }
   
-  for(j=0;j<img->height_uv;j++)
+  for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i++)
-    {
-      buf[0] = imgU_out[i][j] >> 2;
-	  buf[1] = ((imgU_out[i][j] & 3) << 6);
-	  fwrite(buf,2,1,out);
+	{
+	  buf[2*i+0] = imgU_out[j][i] >> 2;
+	  buf[2*i+1] = ((imgU_out[j][i] & 3) << 6);
 	}
+    fwrite(buf,2*img->width,sizeof(*buf),out);
+  }
      
-  for(j=0;j<img->height_uv;j++)
+  for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i++)
-    {
-      buf[0] = imgV_out[i][j] >> 2;
-	  buf[1] = ((imgV_out[i][j] & 3) << 6);
-	  fwrite(buf,2,1,out);
+	{
+	  buf[2*i+0] = imgV_out[j][i] >> 2;
+	  buf[2*i+1] = ((imgV_out[j][i] & 3) << 6);
 	}
+    fwrite(buf,2*img->width,sizeof(*buf),out);
+  }
+  free(buf);
 
 }
 
@@ -540,16 +556,21 @@ void write_image_yuv10bit_st()
 void write_image_abekas8bit()
 {
   int i,j;
+  unsigned char *buf;
 
-  for(j=0;j<img->height;j++)
+  buf=(unsigned char *)malloc(4*(img->width+1>>1)*sizeof(*buf));
+  for(j=0;j<img->height;j++){
     for(i=0;i<img->width;i+=2)
 	{
-	  fputc( ((unsigned char)(imgU_out[i/2][j])),out);
-      fputc( ((unsigned char)(imgY_out[i][j])),out);
-	  fputc( ((unsigned char)(imgV_out[i/2][j])),out);
-	  fputc( ((unsigned char)(imgY_out[i+1][j])),out);
+	  buf[2*i+0] = (unsigned char)(imgU_out[j][i/2]);
+	  buf[2*i+1] = (unsigned char)(imgY_out[j][i]);
+	  buf[2*i+2] = (unsigned char)(imgV_out[j][i/2]);
+	  buf[2*i+3] = (unsigned char)(imgY_out[j][i+1]);
 	}
+    fwrite(buf,4*(img->width+1>>1),sizeof(*buf),out);
+  }
 
+  free(buf);
   fflush(out);
 }
 
@@ -561,18 +582,21 @@ void write_image_abekas8bit()
 void write_image_abekas10bit()
 {
   int i,j;
-  unsigned char buf[5];
+  unsigned char *buf;
 
-  for(j=0;j<img->height;j++)
+  buf=(unsigned char *)malloc(5*(img->width+1>>1)*sizeof(*buf));
+  for(j=0;j<img->height;j++){
     for(i=0;i<img->width;i+=2)
 	{
-	  buf[0] = (imgU_out[i/2][j] >> 2);
-	  buf[1] = ((imgU_out[i/2][j] & 3) << 6)  + (imgY_out[i][j] >> 4);
-	  buf[2] = ((imgY_out[i][j] & 15) << 4)  + (imgV_out[i/2][j] >> 6);
-	  buf[3] = ((imgV_out[i/2][j] & 63) << 2)+ (imgY_out[i+1][j] >> 8);
-	  buf[4] = (imgY_out[i+1][j] & 255);
-      fwrite(buf,5,1,out);
+	  buf[5*(i>>1)+0] = (imgU_out[j][i/2] >> 2);
+	  buf[5*(i>>1)+1] = ((imgU_out[j][i/2] & 3) << 6)  + (imgY_out[j][i] >> 4);
+	  buf[5*(i>>1)+2] = ((imgY_out[j][i] & 15) << 4)  + (imgV_out[j][i/2] >> 6);
+	  buf[5*(i>>1)+3] = ((imgV_out[j][i/2] & 63) << 2)+ (imgY_out[j][i+1] >> 8);
+	  buf[5*(i>>1)+4] = (imgY_out[j][i+1] & 255);
 	}
+    fwrite(buf,5*(img->width+1>>1),sizeof(*buf),out);
+  }
+  free(buf);
 }
 
 //------------------------------------------------------------
@@ -583,24 +607,27 @@ void write_image_abekas10bit()
 void write_image_abekas10bit_st()
 {
   int i,j;
-  unsigned char buf[8];
+  unsigned char *buf;
 
-  for(j=0;j<img->height;j++)
+  buf=(unsigned char *)malloc(8*(img->width+1>>1)*sizeof(*buf));
+  for(j=0;j<img->height;j++){
     for(i=0;i<img->width;i+=2)
 	{
-      buf[0] = imgU_out[i/2][j] >> 2;
-	  buf[1] = ((imgU_out[i/2][j] & 3) << 6);
+	  buf[4*(i>>1)+0] = imgU_out[j][i/2] >> 2;
+	  buf[4*(i>>1)+1] = ((imgU_out[j][i/2] & 3) << 6);
 	  	  
-	  buf[2] = imgY_out[i][j] >> 2;
-	  buf[3] = ((imgY_out[i][j] & 3) << 6);
+	  buf[4*(i>>1)+2] = imgY_out[j][i] >> 2;
+	  buf[4*(i>>1)+3] = ((imgY_out[j][i] & 3) << 6);
 
-	  buf[4] = imgV_out[i/2][j] >> 2;
-	  buf[5] = ((imgV_out[i/2][j] & 3) << 6);
+	  buf[4*(i>>1)+4] = imgV_out[j][i/2] >> 2;
+	  buf[4*(i>>1)+5] = ((imgV_out[j][i/2] & 3) << 6);
 
-	  buf[6] = imgY_out[i+1][j] >> 2;
-	  buf[7] = ((imgY_out[i+1][j] & 3) << 6);
-	  fwrite(buf,8,1,out);
+	  buf[4*(i>>1)+6] = imgY_out[j][i+1] >> 2;
+	  buf[4*(i>>1)+7] = ((imgY_out[j][i+1] & 3) << 6);
 	}
+    fwrite(buf,8*(img->width+1>>1),sizeof(*buf),out);
+  }
+  free(buf);
 }
 
 //------------------------------------------------------------
@@ -614,29 +641,38 @@ void read_frame()
   int i,j;
   
   long filesize;
+  unsigned char *buf;
 
   filesize = img->height*img->width*6;
   status  = fseek (in, -filesize, SEEK_END);
 
   if (status != 0)
   {
-    snprintf(errortext, ET_SIZE, "Error in seeking frame: %d\n", img->infile);
+    snprintf(errortext, ET_SIZE, "Error in seeking frame: %s\n", img->infile);
     error(errortext,1);
   }  
   
   // interleaved RGB //
-	for (j=0; j < img->height; j++)
+  buf=(unsigned char *)malloc(2*img->width*sizeof(*buf));
+	for (j=0; j < img->height; j++){
+	  fread(buf,2*img->width,sizeof(*buf),in);
 	  for (i=0; i < img->width; i++)
-		imgR_rgb[i][img->height-1-j]=getshort(in);
+		imgR_rgb[img->height-1-j][i]=(buf[2*i]<<8)+buf[2*i+1];
+	}
 	
-	for (j=0; j < img->height; j++)
+	for (j=0; j < img->height; j++){
+	  fread(buf,2*img->width,sizeof(*buf),in);
 	  for (i=0; i < img->width; i++)
-		imgG_rgb[i][img->height-1-j]=getshort(in);
+		imgG_rgb[img->height-1-j][i]=(buf[2*i]<<8)+buf[2*i+1];
+	}
 	
-	for (j=0; j < img->height; j++)
+	for (j=0; j < img->height; j++){
+	  fread(buf,2*img->width,sizeof(*buf),in);
 	  for (i=0; i < img->width; i++)
-		imgB_rgb[i][img->height-1-j]=getshort(in);
+		imgB_rgb[img->height-1-j][i]=(buf[2*i]<<8)+buf[2*i+1];
+	}
 	  
+  free(buf);
   fclose(in);
 }
 
@@ -652,31 +688,31 @@ void malloc_memory()
   int memory_size=0;
   
   //allocate memory for input image
-  memory_size += get_mem2D_double(&imgR_rgb, img->width, img->height);
-  memory_size += get_mem2D_double(&imgG_rgb, img->width, img->height);
-  memory_size += get_mem2D_double(&imgB_rgb, img->width, img->height);
+  memory_size += get_mem2D_double(&imgR_rgb, img->height, img->width);
+  memory_size += get_mem2D_double(&imgG_rgb, img->height, img->width);
+  memory_size += get_mem2D_double(&imgB_rgb, img->height, img->width);
 
   //allocate memory for internal yuv image
-  memory_size += get_mem2D_double(&imgY, img->width, img->height);
-  memory_size += get_mem2D_double(&imgPb, img->width+FILTER_LENGTH*2, img->height);
-  memory_size += get_mem2D_double(&imgPr, img->width+FILTER_LENGTH*2, img->height);
+  memory_size += get_mem2D_double(&imgY, img->height, img->width);
+  memory_size += get_mem2D_double(&imgPb, img->height, img->width+FILTER_LENGTH*2);
+  memory_size += get_mem2D_double(&imgPr, img->height, img->width+FILTER_LENGTH*2);
 
   if(input->subsampling)
   {
-  memory_size += get_mem2D_double(&imgPbSh, img->width/2, img->height+FILTER_LENGTH*2);
-  memory_size += get_mem2D_double(&imgPrSh, img->width/2, img->height+FILTER_LENGTH*2);
+  memory_size += get_mem2D_double(&imgPbSh, img->height+FILTER_LENGTH*2, img->width/2);
+  memory_size += get_mem2D_double(&imgPrSh, img->height+FILTER_LENGTH*2, img->width/2);
   }
 
   if(input->subsampling == 2)
   {
-  memory_size += get_mem2D_double(&imgPbSv, img->width/2, img->height/2);
-  memory_size += get_mem2D_double(&imgPrSv, img->width/2, img->height/2);
+  memory_size += get_mem2D_double(&imgPbSv, img->height/2, img->width/2);
+  memory_size += get_mem2D_double(&imgPrSv, img->height/2, img->width/2);
   }
 
   //allocate memory for output image
-  memory_size += get_mem2D(&imgY_out, img->width, img->height);
-  memory_size += get_mem2D(&imgU_out, img->width, img->height);
-  memory_size += get_mem2D(&imgV_out, img->width, img->height);
+  memory_size += get_mem2D(&imgY_out, img->height, img->width);
+  memory_size += get_mem2D(&imgU_out, img->height, img->width);
+  memory_size += get_mem2D(&imgV_out, img->height, img->width);
 }
 
 //------------------------------------------------------------
@@ -813,18 +849,3 @@ void error(char *text, int code)
   fprintf(stderr, "%s\n", text);
   exit(code);
 }
-
-
-//------------------------------------------------------------
-//
-// Read 16-bit value from file
-//
-//------------------------------------------------------------
-unsigned short getshort(inf)
- 	    FILE *inf;
- 	    {
- 		unsigned char buf[2];
- 
- 		fread(buf,2,1,inf);
- 		return (buf[0]<<8)+(buf[1]<<0);
- 	    }
