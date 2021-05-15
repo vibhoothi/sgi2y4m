@@ -7,10 +7,10 @@
  * \author
  *    Stephan Wenger           <stewe@cs.tu-berlin.de>
  *
- * Format is line oriented, maximum of one parameter per line                           
- *                                                                                      
- * Lines have the following format:                                                     
- * <ParameterName> = <ParameterValue> # Comments \\n                                    
+ * Format is line oriented, maximum of one parameter per line
+ *
+ * Lines have the following format:
+ * <ParameterName> = <ParameterValue> # Comments \\n
  * Whitespace is space and \\t
  * \par
  * <ParameterName> are the predefined names for Parameters and are case sensitive.

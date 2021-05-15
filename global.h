@@ -11,7 +11,7 @@ int FILTER_LENGTH;
 typedef unsigned char   byte;                   //!<  8 bit unsigned
 typedef int             int32;
 
-typedef struct 
+typedef struct
 {	
   int width;			  //image width
   int height;			  //image height
@@ -25,7 +25,7 @@ typedef struct
   int CodeRange[3];
 } ImageParameters;
 
-typedef struct 
+typedef struct
 {	
   int no_frames;          //number of frames to process
   int width;			  //image width

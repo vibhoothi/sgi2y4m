@@ -2,15 +2,15 @@
 //------------------------------------------------------------
 // COPYRIGHT AND WARRANTY INFORMATION
 //
-// This is free software so feel free to use it for whatever purpose 
-// you want to use it. If you extend or change this program it would 
-// be really nice to let me know (oelbaum@tum.de), so that more people 
+// This is free software so feel free to use it for whatever purpose
+// you want to use it. If you extend or change this program it would
+// be really nice to let me know (oelbaum@tum.de), so that more people
 // can profit from your work.
 //
 // DISCLAIMER OF WARRANTY
 //
-// This software is provided on a "as it is" basis. The right use of this 
-// software is up to the user. In no event shall the 
+// This software is provided on a "as it is" basis. The right use of this
+// software is up to the user. In no event shall the
 // contributor be liable for any incidental, punitive, or
 // consequential damages of any kind whatsoever arising from the
 // use of this program.
@@ -21,13 +21,13 @@
 // File
 //  sgi2yuv.c
 // Brief
-//  takes sgi16 files (RGB with 16 bit per component) and converts 
+//  takes sgi16 files (RGB with 16 bit per component) and converts
 //  that to YUV (currently only 8 bit supported)
 //
 // Author
 //  Tobias Oelbaum  <oelbaum@tum.de>
 //  Bugreports, comments, enhancement or speed-up suggestions are very welcome!
-// 
+//
 // Comments
 //  Filter taps were provided by Gary Sullivan <garysull@microsoft.com>
 //  configfile.c was copied from the AVC/H264 reference implementation
@@ -57,10 +57,10 @@ int main(int argc,char **argv)
   int rgb_scale = 65535; //we have 16 bit inputs
   int ymax, ymin, yrange, yzero;
   int umax, umin, urange, uzero;
-  
+
   //read config file
   Configure (argc, argv);
- 
+
   //some initial settings
   img->width    = input->width;
   img->height   = input->height;
@@ -125,7 +125,7 @@ int main(int argc,char **argv)
       error(errortext,1);
     }
   }
-  
+
   //for all frames according to the config file
   for(img->frame_no=0; img->frame_no<input->no_frames; img->frame_no ++)
   {
@@ -138,7 +138,7 @@ int main(int argc,char **argv)
 	  for(i=0;i<input->infile_count-len; i++)
 		  strcat(img->infile, "0");
 	  strcat(img->infile, number);
-	  strcat(img->infile,input->infile_suf); 
+	  strcat(img->infile,input->infile_suf);
 
 	//open input file
 	if ((in=fopen(img->infile,"rb"))==NULL)
@@ -177,7 +177,7 @@ int main(int argc,char **argv)
 		//Pb Pr range from -0.5 to 0.5
       }
 	
-    
+
 	  //Color subsampling if necessary
 	  if(input->subsampling)
 	  {
@@ -262,7 +262,7 @@ int main(int argc,char **argv)
 
 
     printf ("Processed %s \n", img->infile);
-  
+
 
   }//End all frames
   fclose(out);
@@ -273,7 +273,7 @@ int main(int argc,char **argv)
 
 //------------------------------------------------------------
 //
-//  Horizontal 444 to 422 subsampling for PbPr 
+//  Horizontal 444 to 422 subsampling for PbPr
 //  Note: we have a phase offset here!
 //
 //------------------------------------------------------------
@@ -325,8 +325,8 @@ void Hsubsampling(double **full, double **sub, int Hfactor, int filterh)
   {
     for(i = FILTER_LENGTH; i < img->width+FILTER_LENGTH; i += Hfactor)
     {
-      sub[l+FILTER_LENGTH][k] = 
-        full[j][i]*tab[0]   + 
+      sub[l+FILTER_LENGTH][k] =
+        full[j][i]*tab[0]   +
         full[j][i-1]*tab[1] + full[j][i+1]*tab[1] +
         full[j][i-2]*tab[2] + full[j][i+2]*tab[2] +
         full[j][i-3]*tab[3] + full[j][i+3]*tab[3] +
@@ -344,8 +344,8 @@ void Hsubsampling(double **full, double **sub, int Hfactor, int filterh)
 
 //------------------------------------------------------------
 //
-//  Vertical 422 to 420 subsampling for PbPr 
-//  Note: position of the chroma values is the same way it is for 
+//  Vertical 422 to 420 subsampling for PbPr
+//  Note: position of the chroma values is the same way it is for
 //  MPEG-2, MPEG-4 Part 2, MPEG-4 Part 10 (aka AVC), H.263, H.264
 //
 //------------------------------------------------------------
@@ -381,24 +381,24 @@ void Vsubsampling(double **full, double **sub, int Vfactor, int filterv)
    for (j=0; j < FILTER_LENGTH; j++)
     for (i=0; i < img->width/2; i++)
      full[j][i] = full[(FILTER_LENGTH*2-1)-j+1][i];
-  
-   //botton border 
+
+   //botton border
    k = 0;
    for (j=img->height+FILTER_LENGTH; j < img->height+FILTER_LENGTH*2; j++)
-   {   
+   {
      k++;
      for (i=0; i < img->width/2; i++)
      { full[j][i] = full[img->height+FILTER_LENGTH-k-1][i];
        full[j][i] = full[img->height+FILTER_LENGTH-k-1][i];}
    }
-    
+
   k=0;
-  // perform filtering and subsampling  
+  // perform filtering and subsampling
   for(j = FILTER_LENGTH; j < img->height+FILTER_LENGTH; j += Vfactor)
   {
     for(i = 0; i < img->width/2; i++)
     {
-      sub[l][k] = 
+      sub[l][k] =
         full[j][i]*tab[0] + full[j+1][i]*tab[0] +
         full[j-1][i]*tab[1] + full[j+2][i]*tab[1] +
         full[j-2][i]*tab[2] + full[j+3][i]*tab[2] +
@@ -413,7 +413,7 @@ void Vsubsampling(double **full, double **sub, int Vfactor, int filterv)
     l++;
   }
 }
-  
+
 //------------------------------------------------------------
 //
 //  Assign an 8 bit integer code to a certain yuv value
@@ -421,11 +421,11 @@ void Vsubsampling(double **full, double **sub, int Vfactor, int filterv)
 //
 //------------------------------------------------------------
 int Value2Code(double f, int max, int min, int range, int zero)
-{  
+{
    double code;
    code = f*range+zero;
    return (unsigned int)((code<min) ? min : ((code<max-0.5) ? (code+0.5) : max));
-} 
+}
 
 //------------------------------------------------------------
 //
@@ -442,12 +442,12 @@ void write_image_yuv8bit()
     for(i=0;i<img->width;i++)buf[i]=(unsigned char)imgY_out[j][i];
     fwrite(buf,img->width,sizeof(*buf),out);
   }
-  
+
   for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i++)buf[i]=(unsigned char)imgU_out[j][i];
     fwrite(buf,img->width_uv,sizeof(*buf),out);
   }
-     
+
   for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i++)buf[i]=(unsigned char)imgV_out[j][i];
     fwrite(buf,img->width_uv,sizeof(*buf),out);
@@ -479,7 +479,7 @@ void write_image_yuv10bit()
 	}
     fwrite(buf,5*(img->width+3>>2),sizeof(*buf),out);
   }
-  
+
   for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i+=4)
 	{
@@ -491,7 +491,7 @@ void write_image_yuv10bit()
 	}
     fwrite(buf,5*(img->width_uv+3>>2),sizeof(*buf),out);
   }
-     
+
   for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i+=4)
 	{
@@ -509,7 +509,7 @@ void write_image_yuv10bit()
 
 //------------------------------------------------------------
 //
-//  write yuv image planar yuv 10 bit stuffing to 16 bit words 
+//  write yuv image planar yuv 10 bit stuffing to 16 bit words
 //
 //------------------------------------------------------------
 void write_image_yuv10bit_st()
@@ -526,7 +526,7 @@ void write_image_yuv10bit_st()
 	}
     fwrite(buf,2*img->width,sizeof(*buf),out);
   }
-  
+
   for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i++)
 	{
@@ -535,7 +535,7 @@ void write_image_yuv10bit_st()
 	}
     fwrite(buf,2*img->width,sizeof(*buf),out);
   }
-     
+
   for(j=0;j<img->height_uv;j++){
     for(i=0;i<img->width_uv;i++)
 	{
@@ -615,7 +615,7 @@ void write_image_abekas10bit_st()
 	{
 	  buf[4*(i>>1)+0] = imgU_out[j][i/2] >> 2;
 	  buf[4*(i>>1)+1] = ((imgU_out[j][i/2] & 3) << 6);
-	  	  
+
 	  buf[4*(i>>1)+2] = imgY_out[j][i] >> 2;
 	  buf[4*(i>>1)+3] = ((imgY_out[j][i] & 3) << 6);
 
@@ -632,14 +632,14 @@ void write_image_abekas10bit_st()
 
 //------------------------------------------------------------
 //
-//  read input data 
+//  read input data
 //
 //------------------------------------------------------------
 void read_frame()
 {
   int status;
   int i,j;
-  
+
   long filesize;
   unsigned char *buf;
 
@@ -650,8 +650,8 @@ void read_frame()
   {
     snprintf(errortext, ET_SIZE, "Error in seeking frame: %s\n", img->infile);
     error(errortext,1);
-  }  
-  
+  }
+
   // interleaved RGB //
   buf=(unsigned char *)malloc(2*img->width*sizeof(*buf));
 	for (j=0; j < img->height; j++){
@@ -671,7 +671,7 @@ void read_frame()
 	  for (i=0; i < img->width; i++)
 		imgB_rgb[img->height-1-j][i]=(buf[2*i]<<8)+buf[2*i+1];
 	}
-	  
+
   free(buf);
   fclose(in);
 }
@@ -686,7 +686,7 @@ void read_frame()
 void malloc_memory()
 {
   int memory_size=0;
-  
+
   //allocate memory for input image
   memory_size += get_mem2D_double(&imgR_rgb, img->height, img->width);
   memory_size += get_mem2D_double(&imgG_rgb, img->height, img->width);
