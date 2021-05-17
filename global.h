@@ -38,8 +38,6 @@ typedef struct
   int stuffing;			  //If set to one, 10 bit will be written into 2 bytes with stuffing '0' bits
 } InputParameters;
 
-#define  snprintf _snprintf
-
 #define ET_SIZE 300      //!< size of error text buffer
 extern char errortext[ET_SIZE]; //!< buffer for error message for exit with error()
 
