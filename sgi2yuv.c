@@ -38,9 +38,43 @@
 #include "global.h"
 #include "configfile.h"
 
+//------------------------------------------------------------
+//
+// Global variables
+//
+//------------------------------------------------------------
+
+FILE *in, *out;
+
 InputParameters inputs, *input = &inputs;
 ImageParameters images, *img   = &images;
 
+char errortext[ET_SIZE]; //!< buffer for error message for exit with error()
+
+int FILTER_LENGTH;
+
+//RGB input image
+double **imgR_rgb;
+double **imgG_rgb;
+double **imgB_rgb;
+
+//internal YUV image
+double **imgY;
+double **imgPb;
+double **imgPr;
+
+double **imgPbSh;
+double **imgPrSh;
+double **imgPbSv;
+double **imgPrSv;
+
+//YUV output image
+int **imgY_out;
+int **imgU_out;
+int **imgV_out;
+
+void (*write_image_yuv)();
+void (*write_image_abekas)();
 
 //------------------------------------------------------------
 //

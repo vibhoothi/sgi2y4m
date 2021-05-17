@@ -3,10 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-FILE *in, *out;
-
 #define MAXLINESIZE 50000
-int FILTER_LENGTH;
 
 typedef unsigned char   byte;                   //!<  8 bit unsigned
 typedef int             int32;
@@ -41,34 +38,13 @@ typedef struct
   int stuffing;			  //If set to one, 10 bit will be written into 2 bytes with stuffing '0' bits
 } InputParameters;
 
-//RGB input image
-double **imgR_rgb;
-double **imgG_rgb;
-double **imgB_rgb;
-
-//internal YUV image
-double **imgY;
-double **imgPb;
-double **imgPr;
-
-double **imgPbSh;
-double **imgPrSh;
-double **imgPbSv;
-double **imgPrSv;
-
-//YUV output image
-int **imgY_out;
-int **imgU_out;
-int **imgV_out;
-
+#define  snprintf _snprintf
 
 #define ET_SIZE 300      //!< size of error text buffer
-#define  snprintf _snprintf
-char errortext[ET_SIZE]; //!< buffer for error message for exit with error()
+extern char errortext[ET_SIZE]; //!< buffer for error message for exit with error()
 
 extern InputParameters *input;
 extern ImageParameters *img;
-
 
 // Prototypes
 int main();
@@ -77,8 +53,6 @@ void rgb2yuv();
 void malloc_memory();
 void read_frame();
 
-void (*write_image_yuv)();
-void (*write_image_abekas)();
 void write_image_yuv8bit();
 void write_image_abekas8bit();
 void write_image_yuv10bit();
@@ -99,7 +73,3 @@ void error(char *text, int code);
 void subsampling();
 void Hsubsampling(double **full, double **sub, int Hfactor, int filterh);
 void Vsubsampling(double **full, double **sub, int Vfactor, int filterv);
-
-
-
-
