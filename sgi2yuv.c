@@ -452,8 +452,8 @@ int Value2Code(double f, int max, int min, int range, int zero) {
 //
 //------------------------------------------------------------
 void write_image_yuv8bit() {
-  int i, j;
   unsigned char *buf;
+  int i, j;
 
   buf = (unsigned char *)malloc(img->width * sizeof(*buf));
   for (j = 0; j < img->height; j++) {
@@ -484,10 +484,12 @@ void write_image_yuv8bit() {
 //
 //------------------------------------------------------------
 void write_image_yuv10bit() {
-  int i, j;
+  int stride = (img->width + 3) >> 2;
+  int stride_uv = (img->width_uv + 3) >> 2;
   unsigned char *buf;
+  int i, j;
 
-  buf = (unsigned char *)malloc(5 * (img->width + 3 >> 2) * sizeof(*buf));
+  buf = (unsigned char *)malloc(5 * stride * sizeof(*buf));
   for (j = 0; j < img->height; j++) {
     for (i = 0; i < img->width; i += 4) {
       buf[5 * (i >> 2) + 0] = imgY_out[j][i] >> 2;
@@ -499,7 +501,7 @@ void write_image_yuv10bit() {
           ((imgY_out[j][i + 2] & 63) << 2) + (imgY_out[j][i + 3] >> 8);
       buf[5 * (i >> 2) + 4] = (imgY_out[j][i + 3] & 255);
     }
-    fwrite(buf, 5 * (img->width + 3 >> 2), sizeof(*buf), out);
+    fwrite(buf, 5 * stride, sizeof(*buf), out);
   }
 
   for (j = 0; j < img->height_uv; j++) {
@@ -513,7 +515,7 @@ void write_image_yuv10bit() {
           ((imgU_out[j][i + 2] & 63) << 2) + (imgU_out[j][i + 3] >> 8);
       buf[5 * (i >> 2) + 4] = (imgU_out[j][i + 3] & 255);
     }
-    fwrite(buf, 5 * (img->width_uv + 3 >> 2), sizeof(*buf), out);
+    fwrite(buf, 5 * stride_uv, sizeof(*buf), out);
   }
 
   for (j = 0; j < img->height_uv; j++) {
@@ -527,7 +529,7 @@ void write_image_yuv10bit() {
           ((imgV_out[j][i + 2] & 63) << 2) + (imgV_out[j][i + 3] >> 8);
       buf[5 * (i >> 2) + 4] = (imgV_out[j][i + 3] & 255);
     }
-    fwrite(buf, 5 * (img->width_uv + 3 >> 2), sizeof(*buf), out);
+    fwrite(buf, 5 * stride_uv, sizeof(*buf), out);
   }
   free(buf);
 }
@@ -538,8 +540,8 @@ void write_image_yuv10bit() {
 //
 //------------------------------------------------------------
 void write_image_yuv10bit_st() {
-  int i, j;
   unsigned char *buf;
+  int i, j;
 
   buf = (unsigned char *)malloc(2 * img->width * sizeof(*buf));
   for (j = 0; j < img->height; j++) {
@@ -574,10 +576,11 @@ void write_image_yuv10bit_st() {
 //
 //------------------------------------------------------------
 void write_image_abekas8bit() {
-  int i, j;
+  int stride = (img->width + 1) >> 1;
   unsigned char *buf;
+  int i, j;
 
-  buf = (unsigned char *)malloc(4 * (img->width + 1 >> 1) * sizeof(*buf));
+  buf = (unsigned char *)malloc(4 * stride * sizeof(*buf));
   for (j = 0; j < img->height; j++) {
     for (i = 0; i < img->width; i += 2) {
       buf[2 * i + 0] = (unsigned char)(imgU_out[j][i / 2]);
@@ -585,7 +588,7 @@ void write_image_abekas8bit() {
       buf[2 * i + 2] = (unsigned char)(imgV_out[j][i / 2]);
       buf[2 * i + 3] = (unsigned char)(imgY_out[j][i + 1]);
     }
-    fwrite(buf, 4 * (img->width + 1 >> 1), sizeof(*buf), out);
+    fwrite(buf, 4 * stride, sizeof(*buf), out);
   }
 
   free(buf);
@@ -598,10 +601,11 @@ void write_image_abekas8bit() {
 //
 //------------------------------------------------------------
 void write_image_abekas10bit() {
-  int i, j;
+  int stride = (img->width + 1) >> 1;
   unsigned char *buf;
+  int i, j;
 
-  buf = (unsigned char *)malloc(5 * (img->width + 1 >> 1) * sizeof(*buf));
+  buf = (unsigned char *)malloc(5 * stride * sizeof(*buf));
   for (j = 0; j < img->height; j++) {
     for (i = 0; i < img->width; i += 2) {
       buf[5 * (i >> 1) + 0] = (imgU_out[j][i / 2] >> 2);
@@ -613,7 +617,7 @@ void write_image_abekas10bit() {
           ((imgV_out[j][i / 2] & 63) << 2) + (imgY_out[j][i + 1] >> 8);
       buf[5 * (i >> 1) + 4] = (imgY_out[j][i + 1] & 255);
     }
-    fwrite(buf, 5 * (img->width + 1 >> 1), sizeof(*buf), out);
+    fwrite(buf, 5 * stride, sizeof(*buf), out);
   }
   free(buf);
 }
@@ -624,10 +628,11 @@ void write_image_abekas10bit() {
 //
 //------------------------------------------------------------
 void write_image_abekas10bit_st() {
-  int i, j;
+  int stride = (img->width + 1) >> 1;
   unsigned char *buf;
+  int i, j;
 
-  buf = (unsigned char *)malloc(8 * (img->width + 1 >> 1) * sizeof(*buf));
+  buf = (unsigned char *)malloc(8 * stride * sizeof(*buf));
   for (j = 0; j < img->height; j++) {
     for (i = 0; i < img->width; i += 2) {
       buf[4 * (i >> 1) + 0] = imgU_out[j][i / 2] >> 2;
@@ -642,7 +647,7 @@ void write_image_abekas10bit_st() {
       buf[4 * (i >> 1) + 6] = imgY_out[j][i + 1] >> 2;
       buf[4 * (i >> 1) + 7] = ((imgY_out[j][i + 1] & 3) << 6);
     }
-    fwrite(buf, 8 * (img->width + 1 >> 1), sizeof(*buf), out);
+    fwrite(buf, 8 * stride, sizeof(*buf), out);
   }
   free(buf);
 }
