@@ -10,7 +10,6 @@
 #ifndef _CONFIGFILE_H_
 #define _CONFIGFILE_H_
 
-
 #define DEFAULTCONFIGFILENAME "sgi2yuv.cfg"
 
 typedef struct {
@@ -19,12 +18,9 @@ typedef struct {
   int Type;
 } Mapping;
 
-
+#ifdef INCLUDED_BY_CONFIGFILE_C
 
 InputParameters configinput;
-
-
-#ifdef INCLUDED_BY_CONFIGFILE_C
 
 Mapping Map[] = {
   {"FramesToBeConverted",       &configinput.no_frames,               0},
@@ -52,4 +48,3 @@ extern Mapping Map[];
 void Configure (int ac, char *av[]);
 
 #endif
-
