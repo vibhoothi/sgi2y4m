@@ -1,3 +1,6 @@
+#ifndef _GLOBAL_H_
+#define _GLOBAL_H_
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -71,3 +74,5 @@ void error(char *text, int code);
 void subsampling();
 void Hsubsampling(double **full, double **sub, int Hfactor, int filterh);
 void Vsubsampling(double **full, double **sub, int Vfactor, int filterv);
+
+#endif // _GLOBAL_H_
