@@ -76,6 +76,8 @@ int **imgV_out;
 void (*write_image_yuv)();
 void (*write_image_abekas)();
 
+#define NUMBER_MAX 24
+
 //------------------------------------------------------------
 //
 //  Main routine
@@ -87,7 +89,7 @@ int main(int argc,char **argv)
   int i,j;
   int file_no;
   int len;
-  char number[6];
+  char number[NUMBER_MAX];
   int rgb_scale = 65535; //we have 16 bit inputs
   int ymax, ymin, yrange, yzero;
   int umax, umin, urange, uzero;
@@ -165,7 +167,7 @@ int main(int argc,char **argv)
   {
 	  //generate name of the input file
 	  file_no = input->infile_first + img->frame_no;
-	  _itoa(file_no,number,10);
+          snprintf(number, NUMBER_MAX, "%d", file_no);
 	  len = strlen(number);
 
 	  strncpy (img->infile, input->infile_pre, sizeof(input->infile_pre));
@@ -278,7 +280,7 @@ int main(int argc,char **argv)
 	else
 	{
 	  strncpy (img->outfile, input->outfile, sizeof(input->outfile));
-	  _itoa(img->frame_no,number,10);
+          snprintf(number, NUMBER_MAX, "%d", img->frame_no);
 	  len = strlen(number);
 
 	  for(i=len;i<5; i++)
