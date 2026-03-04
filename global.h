@@ -35,8 +35,8 @@ typedef struct {
   char outfile[100];    // name of output file
   int subsampling;      // color subsampling
   int yuv_format;       // Abekas or Planar yuv
-  int bpp_out;  // Output may be 8,or 10 bit, always with headroom/footroom
-  int stuffing; // If set to one, 10 bit will be written into 2 bytes with
+  int bpp_out;  // Output may be 8, 10, or 12 bit, always with headroom/footroom
+  int stuffing; // If set to one, 10/12 bit will be written into 2 bytes with
                 // stuffing '0' bits
 } InputParameters;
 
@@ -60,6 +60,10 @@ void write_image_yuv10bit();
 void write_image_abekas10bit();
 void write_image_yuv10bit_st();
 void write_image_abekas10bit_st();
+void write_image_yuv12bit();
+void write_image_abekas12bit();
+void write_image_yuv12bit_st();
+void write_image_abekas12bit_st();
 
 void free_memory();
 void error(char *text, int code);

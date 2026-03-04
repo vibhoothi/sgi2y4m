@@ -10,7 +10,7 @@
 #ifndef _CONFIGFILE_H_
 #define _CONFIGFILE_H_
 
-#define DEFAULTCONFIGFILENAME "sgi2yuv.cfg"
+#define DEFAULTCONFIGFILENAME "sgi2yuv_12bit.cfg"
 
 typedef struct {
   char *TokenName;

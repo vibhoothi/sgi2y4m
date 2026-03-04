@@ -22,7 +22,7 @@
 //  sgi2yuv.c
 // Brief
 //  takes sgi16 files (RGB with 16 bit per component) and converts
-//  that to YUV (currently only 8 bit supported)
+//  that to YUV (8 bit, 10 bit, and 12 bit output supported)
 //
 // Author
 //  Tobias Oelbaum  <oelbaum@tum.de>
@@ -138,8 +138,29 @@ int main(int argc, char **argv) {
       write_image_abekas = write_image_abekas10bit;
     }
     break;
+  case 12:
+    /* BT.709 12-bit levels:
+     *   Y:    [256, 3760], range 3504, nominal black 256
+     *   Cb/Cr:[256, 3840], range 3584, zero 2048          */
+    ymax = 3760;
+    ymin = 256;
+    yrange = 3504;
+    yzero = 256;
+    umax = 3840;
+    umin = 256;
+    urange = 3584;
+    uzero = 2048;
+    if (input->stuffing) {
+      write_image_yuv = write_image_yuv12bit_st;
+      write_image_abekas = write_image_abekas12bit_st;
+    } else {
+      write_image_yuv = write_image_yuv12bit;
+      write_image_abekas = write_image_abekas12bit;
+    }
+    break;
   default:
-    snprintf(errortext, ET_SIZE, "Sorry, only 8, and 10 bit output supported");
+    snprintf(errortext, ET_SIZE,
+             "Sorry, only 8, 10, and 12 bit output supported");
     error(errortext, 1);
     break;
   }
@@ -646,6 +667,162 @@ void write_image_abekas10bit_st() {
 
       buf[4 * (i >> 1) + 6] = imgY_out[j][i + 1] >> 2;
       buf[4 * (i >> 1) + 7] = ((imgY_out[j][i + 1] & 3) << 6);
+    }
+    fwrite(buf, 8 * stride, sizeof(*buf), out);
+  }
+  free(buf);
+}
+
+//------------------------------------------------------------
+//
+//  write yuv image planar yuv 12 bit (packed: 2 samples per 3 bytes,
+//  big-endian) Byte layout per pair (A, B): [A11..A4] [A3..A0 B11..B8] [B7..B0]
+//
+//------------------------------------------------------------
+void write_image_yuv12bit() {
+  unsigned char *buf;
+  int i, j;
+  int a, b;
+
+  /* Each pair of samples takes 3 bytes; width must be even (standard for video)
+   */
+  buf = (unsigned char *)malloc(3 * (img->width / 2) * sizeof(*buf));
+  for (j = 0; j < img->height; j++) {
+    for (i = 0; i < img->width; i += 2) {
+      a = imgY_out[j][i];
+      b = imgY_out[j][i + 1];
+      buf[3 * (i >> 1) + 0] = (a >> 4) & 0xFF;
+      buf[3 * (i >> 1) + 1] = ((a & 0xF) << 4) | ((b >> 8) & 0xF);
+      buf[3 * (i >> 1) + 2] = b & 0xFF;
+    }
+    fwrite(buf, 3 * (img->width / 2), sizeof(*buf), out);
+  }
+
+  for (j = 0; j < img->height_uv; j++) {
+    for (i = 0; i < img->width_uv; i += 2) {
+      a = imgU_out[j][i];
+      b = imgU_out[j][i + 1];
+      buf[3 * (i >> 1) + 0] = (a >> 4) & 0xFF;
+      buf[3 * (i >> 1) + 1] = ((a & 0xF) << 4) | ((b >> 8) & 0xF);
+      buf[3 * (i >> 1) + 2] = b & 0xFF;
+    }
+    fwrite(buf, 3 * (img->width_uv / 2), sizeof(*buf), out);
+  }
+
+  for (j = 0; j < img->height_uv; j++) {
+    for (i = 0; i < img->width_uv; i += 2) {
+      a = imgV_out[j][i];
+      b = imgV_out[j][i + 1];
+      buf[3 * (i >> 1) + 0] = (a >> 4) & 0xFF;
+      buf[3 * (i >> 1) + 1] = ((a & 0xF) << 4) | ((b >> 8) & 0xF);
+      buf[3 * (i >> 1) + 2] = b & 0xFF;
+    }
+    fwrite(buf, 3 * (img->width_uv / 2), sizeof(*buf), out);
+  }
+  free(buf);
+}
+
+//------------------------------------------------------------
+//
+//  write yuv image planar yuv 12 bit stuffed into 16-bit LE words
+//  (12 active bits in bits 15..4, 4 zero LSBs — p12le / Y4M compatible)
+//
+//------------------------------------------------------------
+void write_image_yuv12bit_st() {
+  unsigned char *buf;
+  int i, j;
+
+  buf = (unsigned char *)malloc(2 * img->width * sizeof(*buf));
+  for (j = 0; j < img->height; j++) {
+    for (i = 0; i < img->width; i++) {
+      /* little-endian: low byte first, 12-bit value shifted left 4 */
+      int val = imgY_out[j][i] << 4;
+      buf[2 * i + 0] = val & 0xFF;
+      buf[2 * i + 1] = (val >> 8) & 0xFF;
+    }
+    fwrite(buf, 2 * img->width, sizeof(*buf), out);
+  }
+
+  for (j = 0; j < img->height_uv; j++) {
+    for (i = 0; i < img->width_uv; i++) {
+      int val = imgU_out[j][i] << 4;
+      buf[2 * i + 0] = val & 0xFF;
+      buf[2 * i + 1] = (val >> 8) & 0xFF;
+    }
+    fwrite(buf, 2 * img->width_uv, sizeof(*buf), out);
+  }
+
+  for (j = 0; j < img->height_uv; j++) {
+    for (i = 0; i < img->width_uv; i++) {
+      int val = imgV_out[j][i] << 4;
+      buf[2 * i + 0] = val & 0xFF;
+      buf[2 * i + 1] = (val >> 8) & 0xFF;
+    }
+    fwrite(buf, 2 * img->width_uv, sizeof(*buf), out);
+  }
+  free(buf);
+}
+
+//------------------------------------------------------------
+//
+//  write yuv image abekas format 12 bit packed
+//  Interleaved order: U Y V Y (422), 3 bytes per U+Y pair
+//
+//------------------------------------------------------------
+void write_image_abekas12bit() {
+  int stride = (img->width + 1) >> 1; /* pairs of luma per row */
+  unsigned char *buf;
+  int i, j;
+  int u, y0, v, y1;
+
+  buf = (unsigned char *)malloc(6 * stride * sizeof(*buf));
+  for (j = 0; j < img->height; j++) {
+    for (i = 0; i < img->width; i += 2) {
+      u = imgU_out[j][i / 2];
+      y0 = imgY_out[j][i];
+      v = imgV_out[j][i / 2];
+      y1 = imgY_out[j][i + 1];
+      /* U packed with Y0: 3 bytes */
+      buf[6 * (i >> 1) + 0] = (u >> 4) & 0xFF;
+      buf[6 * (i >> 1) + 1] = ((u & 0xF) << 4) | ((y0 >> 8) & 0xF);
+      buf[6 * (i >> 1) + 2] = y0 & 0xFF;
+      /* V packed with Y1: 3 bytes */
+      buf[6 * (i >> 1) + 3] = (v >> 4) & 0xFF;
+      buf[6 * (i >> 1) + 4] = ((v & 0xF) << 4) | ((y1 >> 8) & 0xF);
+      buf[6 * (i >> 1) + 5] = y1 & 0xFF;
+    }
+    fwrite(buf, 6 * stride, sizeof(*buf), out);
+  }
+  free(buf);
+}
+
+//------------------------------------------------------------
+//
+//  write yuv image abekas format 12 bit stuffed into 16-bit LE words
+//
+//------------------------------------------------------------
+void write_image_abekas12bit_st() {
+  int stride = (img->width + 1) >> 1;
+  unsigned char *buf;
+  int i, j;
+  int u, y0, v, y1;
+
+  buf = (unsigned char *)malloc(8 * stride * sizeof(*buf));
+  for (j = 0; j < img->height; j++) {
+    for (i = 0; i < img->width; i += 2) {
+      u = imgU_out[j][i / 2] << 4;
+      y0 = imgY_out[j][i] << 4;
+      v = imgV_out[j][i / 2] << 4;
+      y1 = imgY_out[j][i + 1] << 4;
+      /* 4 LE 16-bit words: U  Y0  V  Y1 */
+      buf[8 * (i >> 1) + 0] = u & 0xFF;
+      buf[8 * (i >> 1) + 1] = (u >> 8) & 0xFF;
+      buf[8 * (i >> 1) + 2] = y0 & 0xFF;
+      buf[8 * (i >> 1) + 3] = (y0 >> 8) & 0xFF;
+      buf[8 * (i >> 1) + 4] = v & 0xFF;
+      buf[8 * (i >> 1) + 5] = (v >> 8) & 0xFF;
+      buf[8 * (i >> 1) + 6] = y1 & 0xFF;
+      buf[8 * (i >> 1) + 7] = (y1 >> 8) & 0xFF;
     }
     fwrite(buf, 8 * stride, sizeof(*buf), out);
   }
